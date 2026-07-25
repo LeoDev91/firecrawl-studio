@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firecrawl Studio - Suíte de Extração & Conversão Web</title>
+    <meta name="description" content="Plataforma completa de extração, conversão de arquivos, raspagem de sites e pesquisa inteligente utilizando Firecrawl.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            --card-bg: rgba(30, 41, 59, 0.75);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --accent-glow: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #6366f1;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 1rem;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 50px;
+            color: #818cf8;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Sistema de Abas */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 0.5rem;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: rgba(99, 102, 241, 0.25);
+            color: #ffffff;
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            font-weight: 600;
+        }
+
+        /* Painel das Abas */
+        .tab-content {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            margin-bottom: 2rem;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .pane-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .pane-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Form Estilizado */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #cbd5e1;
+        }
+
+        input[type="text"], input[type="url"], input[type="number"], select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="url"]:focus, input[type="number"]:focus, select:focus {
+            border-color: #818cf8;
+        }
+
+        .drop-zone {
+            border: 2px dashed rgba(99, 102, 241, 0.4);
+            border-radius: 12px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            background: rgba(15, 23, 42, 0.4);
+            transition: all 0.2s;
+        }
+
+        .drop-zone:hover {
+            border-color: #818cf8;
+            background: rgba(49, 46, 129, 0.3);
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; cursor: pointer;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.95rem;
+            background: var(--accent-glow);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-submit:hover { opacity: 0.92; }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Spinner & Feedback */
+        .spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-message {
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            color: #fca5a5;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        /* Área de Resultados */
+        .result-container {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            backdrop-filter: blur(16px);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .result-actions { display: flex; gap: 0.5rem; }
+
+        .btn-action {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 0.45rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover { background: rgba(255, 255, 255, 0.15); }
+
+        pre.output-view {
+            background: rgba(15, 23, 42, 0.85);
+            padding: 1.25rem;
+            border-radius: 10px;
+            max-height: 480px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #e2e8f0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="badge">Suite Firecrawl v2 completa</div>
+        <h1>Firecrawl Studio</h1>
+        <p class="subtitle">Ferramenta unificada para conversão de arquivos, raspagem de URLs, pesquisas e monitoramento web.</p>
+    </header>
+
+    <!-- Navegação por Abas -->
+    <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="tab-parse">📄 Converter Arquivo</button>
+        <button class="tab-btn" data-tab="tab-scrape">🌐 Extrair da URL</button>
+        <button class="tab-btn" data-tab="tab-search">🔍 Pesquisar Web</button>
+        <button class="tab-btn" data-tab="tab-map">🗺️ Mapear Site</button>
+        <button class="tab-btn" data-tab="tab-crawl">🕸️ Crawl Completo</button>
+        <button class="tab-btn" data-tab="tab-monitor">📡 Monitorar</button>
+        <button class="tab-btn" data-tab="tab-research">📚 Artigos/GitHub</button>
+    </nav>
+
+    <!-- Conteúdo das Abas -->
+    <div class="tab-content">
+
+        <!-- ABA 1: PARSE (Conversão de Arquivos Locais) -->
+        <div class="tab-pane active" id="tab-parse">
+            <h2 class="pane-title">Conversão de Documento Local</h2>
+            <p class="pane-desc">Envie um arquivo PDF, DOCX, XLSX ou HTML do seu computador para ser convertido em Markdown limpo.</p>
+            <form id="formParse">
+                <div class="drop-zone" id="dropZone">
+                    <svg style="width:40px; height:40px; stroke:#818cf8; fill:none; stroke-width:2; margin-bottom:0.5rem;" viewBox="0 0 24 24">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p style="font-weight: 500;">Clique ou arraste seu arquivo aqui</p>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top:0.3rem;">PDF, DOCX, DOC, ODT, RTF, XLSX, XLS, HTML</p>
+                    <input type="file" id="fileInput" name="file" required>
+                </div>
+                <div id="fileInfo" style="display:none; margin-top:1rem; font-size:0.9rem; color:#818cf8;">
+                    📄 <span id="fileName"></span> (<span id="fileSize"></span>)
+                </div>
+                <button type="submit" class="btn-submit" id="btnSubmitParse">
+                    <div class="spinner"></div><span>Converter Documento</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ABA 2: SCRAPE (Extrair URL) -->
+        <div class="tab-pane" id="tab-scrape">
+            <h2 class="pane-title">Extração de Conteúdo por URL</h2>
+            <p class="pane-desc">Informe o link de qualquer página pública na web para raspagem e conversão em Markdown.</p>
+            <form id="formScrape">
+                <div class="form-group">
+                    <label>URL da Página Web</label>
+                    <input type="url" id="scrapeUrl" placeholder="https://exemplo.com/artigo" required>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <div class="spinner"></div><span>Extrair Conteúdo</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ABA 3: SEARCH (Pesquisa Web) -->
+        <div class="tab-pane" id="tab-search">
+            <h2 class="pane-title">Pesquisa Inteligente na Web</h2>
+            <p class="pane-desc">Pesquise por qualquer termo e obtenha os melhores resultados da web já convertidos em Markdown.</p>
+            <form id="formSearch">
+                <div class="form-group">
+                    <label>Termo ou Pergunta de Busca</label>
+                    <input type="text" id="searchQuery" placeholder="Ex: Melhores práticas de Docker para FastAPI" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantidade Máxima de Resultados</label>
+                    <input type="number" id="searchLimit" value="5" min="1" max="20">
+                </div>
+                <button type="submit" class="btn-submit">
+                    <div class="spinner"></div><span>Pesquisar Web</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ABA 4: MAP (Mapear Site) -->
+        <div class="tab-pane" id="tab-map">
+            <h2 class="pane-title">Mapeamento de Links do Site</h2>
+            <p class="pane-desc">Descubra e liste todas as sub-páginas e links pertencentes a um determinado domínio.</p>
+            <form id="formMap">
+                <div class="form-group">
+                    <label>URL Principal do Site</label>
+                    <input type="url" id="mapUrl" placeholder="https://exemplo.com" required>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <div class="spinner"></div><span>Mapear URLs</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ABA 5: CRAWL (Crawl Completo) -->
+        <div class="tab-pane" id="tab-crawl">
+            <h2 class="pane-title">Raspagem em Lote (Site Completo)</h2>
+            <p class="pane-desc">Realize a raspagem automática em lote de várias páginas de um site a partir de uma URL inicial.</p>
+            <form id="formCrawl">
+                <div class="form-group">
+                    <label>URL Inicial para Iniciar o Crawl</label>
+                    <input type="url" id="crawlUrl" placeholder="https://docs.exemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Limite de Páginas para Raspar</label>
+                    <input type="number" id="crawlLimit" value="10" min="1" max="50">
+                </div>
+                <button type="submit" class="btn-submit">
+                    <div class="spinner"></div><span>Iniciar Crawl</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ABA 6: MONITOR (Monitorar Página) -->
+        <div class="tab-pane" id="tab-monitor">
+            <h2 class="pane-title">Monitoramento Recorrente de Páginas</h2>
+            <p class="pane-desc">Configure verificações periódicas em uma página para detectar alterações automaticamente.</p>
+            <form id="formMonitor">
+                <div class="form-group">
+                    <label>URL da Página a Monitorar</label>
+                    <input type="url" id="monitorUrl" placeholder="https://exemplo.com/precos" required>
+                </div>
+                <div class="form-group">
+                    <label>Frequência da Checagem</label>
+                    <select id="monitorSchedule">
+                        <option value="every 30 minutes">A cada 30 minutos</option>
+                        <option value="every 1 hour" selected>A cada 1 hora</option>
+                        <option value="every 24 hours">A cada 24 horas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Objetivo / Filtro Inteligente (Opcional)</label>
+                    <input type="text" id="monitorGoal" placeholder="Ex: Notificar quando o preço do produto mudar">
+                </div>
+                <button type="submit" class="btn-submit">
+                    <div class="spinner"></div><span>Criar Monitor</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ABA 7: RESEARCH (Artigos & GitHub) -->
+        <div class="tab-pane" id="tab-research">
+            <h2 class="pane-title">Pesquisa Científica & Repositórios GitHub</h2>
+            <p class="pane-desc">Busque por artigos acadêmicos, papers técnicos e históricos no índice do Firecrawl.</p>
+            <form id="formResearch">
+                <div class="form-group">
+                    <label>Tópico de Pesquisa Acadêmica ou Repositório</label>
+                    <input type="text" id="researchQuery" placeholder="Ex: Large Language Model Quantization" required>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <div class="spinner"></div><span>Pesquisar no Índice</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+    </div>
+
+    <!-- Área Única de Saída de Resultado -->
+    <div class="result-container" id="resultContainer">
+        <div class="result-header">
+            <h3 id="resultTitle">Resultado obtido</h3>
+            <div class="result-actions">
+                <button class="btn-action" id="btnCopy">📋 Copiar</button>
+                <button class="btn-action" id="btnDownload">📥 Baixar .md / .json</button>
+            </div>
+        </div>
+        <pre class="output-view" id="outputView"></pre>
+    </div>
+
+</div>
+
+<script>
+    // Gerenciamento de Abas
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    const errorMessage = document.getElementById('errorMessage');
+    const resultContainer = document.getElementById('resultContainer');
+    const outputView = document.getElementById('outputView');
+    const resultTitle = document.getElementById('resultTitle');
+    const btnCopy = document.getElementById('btnCopy');
+    const btnDownload = document.getElementById('btnDownload');
+
+    let currentOutput = "";
+    let downloadFileName = "resultado.txt";
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabPanes.forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab).classList.add('active');
+            hideError();
+        });
+    });
+
+    // Eventos do Upload de Arquivo
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            const f = fileInput.files[0];
+            fileName.textContent = f.name;
+            fileSize.textContent = (f.size / 1024).toFixed(1) + ' KB';
+            fileInfo.style.display = 'block';
+        }
+    });
+
+    // Função Genérica de Chamada de API
+    async function executeApiCall(url, method, body, submitBtn, titleText) {
+        hideError();
+        setLoading(submitBtn, true);
+        resultContainer.style.display = 'none';
+
+        try {
+            const options = { method: method };
+            if (body) {
+                if (body instanceof FormData) {
+                    options.body = body;
+                } else {
+                    options.headers = { 'Content-Type': 'application/json' };
+                    options.body = JSON.stringify(body);
+                }
+            }
+
+            const response = await fetch(url, options);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || 'Erro ao processar a requisição.');
+            }
+
+            // Formatação inteligente da saída (Markdown ou JSON)
+            let formattedContent = "";
+            if (data.data && data.data.markdown) {
+                formattedContent = data.data.markdown;
+                downloadFileName = "resultado.md";
+            } else if (data.markdown) {
+                formattedContent = data.markdown;
+                downloadFileName = "resultado.md";
+            } else {
+                formattedContent = JSON.stringify(data, null, 2);
+                downloadFileName = "resultado.json";
+            }
+
+            currentOutput = formattedContent;
+            outputView.textContent = formattedContent;
+            resultTitle.textContent = titleText;
+            resultContainer.style.display = 'block';
+
+        } catch (err) {
+            showError(err.message);
+        } finally {
+            setLoading(submitBtn, false);
+        }
+    }
+
+    // Bind dos Formulários
+    document.getElementById('formParse').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!fileInput.files.length) return;
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        downloadFileName = fileInput.files[0].name.replace(/\.[^/.]+$/, "") + ".md";
+        executeApiCall('/api/v1/convert', 'POST', formData, e.target.querySelector('.btn-submit'), 'Documento Convertido (Markdown)');
+    });
+
+    document.getElementById('formScrape').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('scrapeUrl').value;
+        executeApiCall('/api/v1/scrape', 'POST', { url: url }, e.target.querySelector('.btn-submit'), 'Conteúdo Extraído da URL');
+    });
+
+    document.getElementById('formSearch').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('searchQuery').value;
+        const limit = parseInt(document.getElementById('searchLimit').value);
+        executeApiCall('/api/v1/search', 'POST', { query: q, limit: limit }, e.target.querySelector('.btn-submit'), 'Resultados da Pesquisa Web');
+    });
+
+    document.getElementById('formMap').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('mapUrl').value;
+        executeApiCall('/api/v1/map', 'POST', { url: url }, e.target.querySelector('.btn-submit'), 'Mapeamento de URLs do Site');
+    });
+
+    document.getElementById('formCrawl').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('crawlUrl').value;
+        const limit = parseInt(document.getElementById('crawlLimit').value);
+        executeApiCall('/api/v1/crawl', 'POST', { url: url, limit: limit }, e.target.querySelector('.btn-submit'), 'Resultado do Crawl Completo');
+    });
+
+    document.getElementById('formMonitor').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('monitorUrl').value;
+        const schedule = document.getElementById('monitorSchedule').value;
+        const goal = document.getElementById('monitorGoal').value;
+        executeApiCall('/api/v1/monitor', 'POST', { url: url, schedule: schedule, goal: goal }, e.target.querySelector('.btn-submit'), 'Monitor Criado com Sucesso');
+    });
+
+    document.getElementById('formResearch').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = encodeURIComponent(document.getElementById('researchQuery').value);
+        executeApiCall(`/api/v1/research?q=${q}`, 'GET', null, e.target.querySelector('.btn-submit'), 'Artigos Acadêmicos & Código Encontrados');
+    });
+
+    // Ações de Copiar & Download
+    btnCopy.addEventListener('click', () => {
+        navigator.clipboard.writeText(currentOutput);
+        btnCopy.textContent = '✅ Copiado!';
+        setTimeout(() => btnCopy.textContent = '📋 Copiar', 2000);
+    });
+
+    btnDownload.addEventListener('click', () => {
+        const mime = downloadFileName.endsWith('.json') ? 'application/json' : 'text/markdown';
+        const blob = new Blob([currentOutput], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = downloadFileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
+
+    function setLoading(btn, isLoading) {
+        btn.disabled = isLoading;
+        const spinner = btn.querySelector('.spinner');
+        const textSpan = btn.querySelector('span');
+        if (isLoading) {
+            if (spinner) spinner.style.display = 'block';
+            if (textSpan) textSpan.textContent = 'Processando...';
+        } else {
+            if (spinner) spinner.style.display = 'none';
+            if (textSpan) textSpan.textContent = 'Executar Operação';
+        }
+    }
+
+    function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.style.display = 'block';
+    }
+
+    function hideError() {
+        errorMessage.style.display = 'none';
+    }
+</script>
+</body>
+</html>
